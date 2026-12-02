@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { CopyPageLink } from "@/components/copy-page-link";
 import { formatColombianNumber } from "@/config/project";
 import { populationEndYear, populationMetadata, populationProjection, populationStartYear } from "@/config/map";
 import { transportSource } from "@/config/transport";
+import { resolveComparisonSelection } from "@/lib/comparison-selection";
 
 export interface PopulationOption {
   code: string;
@@ -139,13 +141,13 @@ function TerritorySelect({ label, value, other, options, onChange }: {
 
 type Selection = { firstCode: string; secondCode: string; year: number; showRates: boolean };
 
-export function PopulationComparison({ options, initialSelection, transportDate, amenitiesDate }: {
+export function PopulationComparison({ options, transportDate, amenitiesDate }: {
   options: PopulationOption[];
-  initialSelection: Selection;
   transportDate: string;
   amenitiesDate: string;
 }) {
-  const [selection, setSelection] = useState(initialSelection);
+  const params = useSearchParams();
+  const [selection, setSelection] = useState(() => resolveComparisonSelection(params, options.map(({ code }) => code)));
   const { firstCode, secondCode, year, showRates } = selection;
 
   function updateSelection(change: Partial<Selection>) {
