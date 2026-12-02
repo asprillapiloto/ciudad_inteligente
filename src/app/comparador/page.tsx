@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { populationMetadata, sourceLicense, populationStartYear, resolvePopulationYear } from "@/config/map";
+import { Suspense } from "react";
+import { populationMetadata, sourceLicense, populationStartYear } from "@/config/map";
 import { populationReference } from "@/data/population";
 import { buildTerritoryFacts } from "@/services/territory-facts";
 import amenities from "../../../public/datos/amenities-osm.json";
@@ -22,16 +23,7 @@ const options: PopulationOption[] = populationReference.features.flatMap((featur
   }];
 });
 
-export default async function ComparisonPage({ searchParams }: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const query = await searchParams;
-  const firstCode = options.find(({ code }) => code === query.zona1)?.code ?? options[0]?.code ?? "";
-  const eligible = options.filter(({ code }) => code !== firstCode);
-  const secondCode = eligible.find(({ code }) => code === query.zona2)?.code ?? eligible[0]?.code ?? "";
-  const year = resolvePopulationYear(query.anio);
-  const showRates = query.tasas === "1";
-
+export default function ComparisonPage() {
   return (
     <main className="mx-auto max-w-4xl px-4 py-8 sm:px-7">
       <nav aria-label="Navegación" className="flex gap-4 text-sm font-medium text-emerald-900">
@@ -42,10 +34,11 @@ export default async function ComparisonPage({ searchParams }: {
       <p className="mb-6 max-w-prose text-sm text-stone-700">
         Elige dos comunas o corregimientos de Medellín y un año de la serie DANE–Medellín de 2020.
       </p>
-      <PopulationComparison options={options} key={firstCode + ":" + secondCode + ":" + year}
-        initialSelection={{ firstCode, secondCode, year, showRates }}
-        transportDate={transport.sourceTimestamp.slice(0, 10)}
-        amenitiesDate={amenities.sourceTimestamp.slice(0, 10)} />
+      <Suspense fallback={<p role="status" className="mt-4 text-sm text-stone-700">Cargando comparación…</p>}>
+        <PopulationComparison options={options}
+          transportDate={transport.sourceTimestamp.slice(0, 10)}
+          amenitiesDate={amenities.sourceTimestamp.slice(0, 10)} />
+      </Suspense>
       <p className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-sm text-stone-700">
         <a className="underline underline-offset-4" href={populationMetadata}>Fuente oficial de las proyecciones</a>
         <a className="underline underline-offset-4" href={sourceLicense}>Licencia CC BY-SA 4.0</a>

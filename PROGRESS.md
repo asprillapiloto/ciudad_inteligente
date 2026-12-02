@@ -1,5 +1,9 @@
 # Progreso
 
+## 2 de diciembre de 2026
+
+- `/comparador` deja de leer `searchParams` en el servidor: la vista usa `useSearchParams` dentro de `Suspense`, por lo que su contenido local puede prerenderizarse y los enlaces compartidos siguen restaurando zonas, año y tasas en el cliente. Los parámetros repetidos, zonas no válidas o iguales conservan los mismos valores de respaldo. Se añadieron pruebas unitarias de esta resolución y se conservan las pruebas de navegador del flujo y los deep links.
+
 ## 25 de noviembre de 2026
 
 - F1 completada. El usuario aprobó el plan. Se verificaron fuentes, credenciales por operación y acceso de solo lectura a Neon.
