@@ -87,6 +87,26 @@ test.beforeEach(async ({ page }) => {
   }));
 });
 
+test("aplaza la precarga de destinos públicos hasta que se elige una ruta", async ({ page }) => {
+  const destinations = new Set(["/zonas", "/comparador", "/seguridad", "/datos"]);
+  const prefetched = new Set<string>();
+  page.on("request", (request) => {
+    if (request.headers()["next-router-prefetch"] === "1") {
+      prefetched.add(new URL(request.url()).pathname);
+    }
+  });
+
+  await page.goto("/mapa");
+  const navigation = page.getByRole("navigation", { name: "Navegación principal" });
+  const dataLink = navigation.getByRole("link", { name: "Fuentes y datos" });
+  await expect(dataLink).toHaveAttribute("href", "/datos");
+  await page.waitForLoadState("networkidle");
+  expect([...prefetched].filter((path) => destinations.has(path))).toEqual([]);
+
+  await dataLink.click();
+  await expect(page).toHaveURL("/datos");
+});
+
 test("muestra el mapa base y el estado vacío en móvil", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route("/api/territories", (route) => route.fulfill({ json: { ...example, features: [] } }));

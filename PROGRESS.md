@@ -176,3 +176,7 @@ El smoke de publicación incluye ahora todas las rutas `/ciudades/<slug>` genera
 ## Prerenderizado de datos públicos locales
 
 Las páginas de ciudades, fichas de ciudad, costo de vida, seguridad y ruido quedaron marcadas como estáticas. Construyen sus vistas exclusivamente desde datos locales incluidos en la aplicación y no requieren Neon ni claves. El prerenderizado reduce ejecuciones y transferencia en Vercel, mientras las respuestas conservan caché pública y seguridad global.
+
+## Precarga bajo demanda desde el mapa
+
+La navegación principal de `/mapa` aplaza la precarga de sus destinos públicos hasta que la persona elige una ruta. Así se evita transferir datos y recursos de páginas que no visita, sin cambiar la navegación; una prueba de navegador comprueba que esos destinos no se precarguen y que `/datos` siga abriendo al seleccionarlo.
